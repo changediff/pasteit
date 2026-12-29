@@ -1,0 +1,10 @@
+#!/bin/bash
+# Linker stand-in for the shim developer directory. The swift.org toolchain's driver
+# passes -no_warn_duplicate_libraries, an option of the Xcode 15 linker; this machine's
+# linker (from the Command Line Tools for Xcode 14) does not know it. Everything else
+# goes to that linker unchanged.
+args=()
+for arg in "$@"; do
+  [ "$arg" = -no_warn_duplicate_libraries ] || args+=("$arg")
+done
+exec /Library/Developer/CommandLineTools/usr/bin/ld "${args[@]}"

@@ -1,0 +1,49 @@
+#!/bin/bash
+# Minimal stand-in for Xcode's xcodebuild. /usr/bin/xcrun forwards its SDK queries here
+# when DEVELOPER_DIR points at this directory, so that a machine with only the Command
+# Line Tools (and a swift.org toolchain) looks like an Xcode to SwiftPM and the compiler.
+set -euo pipefail
+
+DEV="$(cd "$(dirname "$0")/../.." && pwd -P)"
+PLATFORM="$DEV/Platforms/MacOSX.platform"
+SDK="$PLATFORM/Developer/SDKs/MacOSX.sdk"
+DEFAULT_TOOLCHAIN="$DEV/Toolchains/XcodeDefault.xctoolchain"
+SDK_SETTINGS="$SDK/SDKSettings.plist"
+
+plist() { /usr/libexec/PlistBuddy -c "Print :$1" "$SDK_SETTINGS" 2>/dev/null || echo unknown; }
+
+# Only macOS is known here: `-sdk macosx` is accepted, anything else is rejected.
+args=("$@")
+if [ "${args[0]-}" = -sdk ]; then
+  case "${args[1]-}" in
+    macosx | "$SDK" | *MacOSX.sdk) ;;
+    *) echo "xcodebuild shim: no SDK named '${args[1]-}'" >&2; exit 1 ;;
+  esac
+  args=("${args[@]:2}")
+fi
+
+find_tool() {
+  for dir in "$DEFAULT_TOOLCHAIN/usr/bin" "$DEV/usr/bin"; do
+    if [ -x "$dir/$1" ]; then echo "$dir/$1"; return 0; fi
+  done
+  return 1
+}
+
+# The CLT's SDK settings carry no build number; the version stands in for it.
+BUILD="$(plist ProductBuildVersion)"
+BUILD="${BUILD/unknown/$(plist Version)}"
+
+case "${args[*]:-}" in
+  "-license check") exit 0 ;;
+  "-find "*) find_tool "${args[1]}" ;;
+  "-version Path") echo "$SDK" ;;
+  "-version PlatformPath") echo "$PLATFORM" ;;
+  "-version SDKVersion") plist Version ;;
+  "-version ProductBuildVersion") echo "$BUILD" ;;
+  "-version") echo "Xcode shim for the $(plist Version) SDK"; echo "Build version $BUILD" ;;
+  "-showsdkpath") echo "$SDK" ;;
+  "-showsdkplatformpath") echo "$PLATFORM" ;;
+  "-showsdkversion") plist Version ;;
+  "") echo "xcodebuild shim: set DEVELOPER_DIR=${DEV} and use xcrun; building Xcode projects is not supported here." >&2; exit 1 ;;
+  *) echo "xcodebuild shim: unsupported arguments: $*" >&2; exit 1 ;;
+esac

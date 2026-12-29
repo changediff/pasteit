@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>AdditionalInfo</key>
+	<dict>
+		<key>SupportedTargets</key>
+		<dict>
+			<key>macosx</key>
+			<dict>
+				<key>MinimumDeploymentTarget</key>
+				<string>@MINIMUM@</string>
+				<key>DefaultDeploymentTarget</key>
+				<string>@SDK_VERSION@</string>
+				<key>ValidDeploymentTargets</key>
+				<string>@TARGETS@</string>
+				<key>BasePlatformName</key>
+				<string>macosx</string>
+				<key>LLVMTargetTripleEnvironment</key>
+				<string>macosx</string>
+				<key>LLVMTargetTripleSys</key>
+				<string>darwin</string>
+				<key>LLVMTargetTripleVendor</key>
+				<string>apple</string>
+				<key>PermissionSDKName</key>
+				<string>macosx</string>
+				<key>ResourceSDKName</key>
+				<string>macosx</string>
+			</dict>
+		</dict>
+	</dict>
+	<key>DefaultProperties</key>
+	<dict>
+		<key>PLATFORM_NAME</key>
+		<string>macosx</string>
+		<key>PLATFORM_DISPLAY_NAME</key>
+		<string>macOS</string>
+		<key>PLATFORM_VERSION</key>
+		<string>@SDK_VERSION@</string>
+		<key>SDKROOT</key>
+		<string>macosx</string>
+		<key>DEPLOYMENT_TARGET_CLANG_ENV_NAME</key>
+		<string>MACOSX_DEPLOYMENT_TARGET</string>
+		<key>DEPLOYMENT_TARGET_LD_ENV_NAME</key>
+		<string>MACOSX_DEPLOYMENT_TARGET</string>
+	</dict>
+	<key>DisplayName</key>
+	<string>macOS</string>
+	<key>IsBasePlatform</key>
+	<true/>
+	<key>Legacy</key>
+	<true/>
+	<key>Name</key>
+	<string>macosx</string>
+	<key>Type</key>
+	<string>Platform</string>
+	<key>Version</key>
+	<string>@SDK_VERSION@</string>
+	<key>CanonicalName</key>
+	<string>macosx</string>
+</dict>
+</plist>
