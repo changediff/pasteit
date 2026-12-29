@@ -1,4 +1,4 @@
-# ClipDeck
+# pasteit
 
 原生 macOS 剪贴板管理器，参照 [Paste](https://pasteapp.io) 的核心功能和界面实现，去掉了 MCP / AI、订阅和 iCloud 同步。没有任何付费墙，所有功能直接可用。
 
@@ -25,27 +25,37 @@
 - **隐私**：忽略指定应用；跳过密码管理器标记为机密的内容；跳过应用产生的临时内容；密码输入框获得焦点（安全输入）时不记录文本。
 - 简体中文 / 英文，跟随系统语言。
 
+## 下载安装
+
+到 [Releases](https://github.com/changediff/pasteit/releases) 下载 `pasteit-<版本>-macos-x86_64.zip`，解压后把 `pasteit.app` 拖进「应用程序」文件夹。运行环境是 macOS 13 或更新。现在的构建是 Intel（x86_64）的，Apple Silicon 的 Mac 通过 Rosetta 运行。
+
+应用没有经过 Apple 公证，第一次直接双击会被系统拦下。在应用上点右键选「打开」，或者到 系统设置 › 隐私与安全性 里点「仍要打开」。打开后按「首次使用」授权。
+
+想自己构建看下一节。
+
 ## 构建
 
-需要 Xcode（Swift 6 或更新），运行环境为 macOS 14 或更新。
+需要 Swift 6 工具链，运行环境为 macOS 13 或更新。装了 Xcode 的机器直接可用；只有命令行工具和 swift.org 工具链的机器也可以，配置方法见 [HANDOFF.md](HANDOFF.md) 第 2 节。
 
 ```bash
-./scripts/build-app.sh        # 产物在 build/ClipDeck.app
-swift test                    # 单元测试
+./scripts/build-app.sh                # 产物在 build/pasteit.app
+swift test --disable-xctest            # 单元测试（Swift Testing）
 ```
 
-安装：把 `build/ClipDeck.app` 拖到「应用程序」文件夹，然后打开它。
+单元测试用的是 Swift Testing。装了 Xcode 的机器上 `swift test` 也可以；`--disable-xctest` 是给没有 XCTest 的机器用的（命令行工具和 swift.org 工具链都不带它）。
 
-运行一次 `./scripts/create-signing-identity.sh` 会生成一个本地自签名证书（放在项目的 `.signing/` 里），之后构建都用它签名。没有它时构建只能用 ad-hoc 签名，而 ad-hoc 签名每次构建都不一样，系统会因此忘记「辅助功能」授权，直接粘贴随之失效。
+安装：把 `build/pasteit.app` 拖到「应用程序」文件夹，然后打开它。
+
+运行一次 `./scripts/create-signing-identity.sh` 会生成一个本地自签名证书（放在项目的 `.signing/` 里），之后构建都用它签名。脚本最后要把这张证书设为「受信任的代码签名证书」，`codesign` 才肯用它：默认做法对所有用户生效，需要输入一次 sudo 密码；加 `--user-trust` 则只对当前用户生效，由系统弹窗要密码。没有这张证书时构建只能用 ad-hoc 签名，而 ad-hoc 签名每次构建都不一样，系统会因此忘记「辅助功能」授权，直接粘贴随之失效。
 
 接手开发请先读 [HANDOFF.md](HANDOFF.md)：项目现状、还没做完的事、调试方法和踩过的坑都在那里。
 
 ## 首次使用
 
-1. 第一次复制时，系统会询问是否允许 ClipDeck 访问其他应用的剪贴板，选择允许。
-2. 默认的「直接粘贴到当前应用」需要辅助功能权限：系统设置 › 隐私与安全性 › 辅助功能。设置窗口的「粘贴」标签页里有直达按钮和授权状态。没有这项权限时，ClipDeck 在每次启动和每次粘贴时都会说明，不会默默失败。
+1. 第一次复制时，系统会询问是否允许 pasteit 访问其他应用的剪贴板，选择允许。
+2. 默认的「直接粘贴到当前应用」需要辅助功能权限：系统设置 › 隐私与安全性 › 辅助功能。设置窗口的「粘贴」标签页里有直达按钮和授权状态。没有这项权限时，pasteit 在每次启动和每次粘贴时都会说明，不会默默失败。
 3. 如果 ⇧⌘V 已被别的程序注册，启动时会提示。退出占用它的程序，或到 设置 › 快捷键 换一个组合键。
-4. 有的程序不注册快捷键，而是自己监听按键（Paste 就是这样）。它们不影响 ClipDeck 注册，但会在 ⇧⌘V 按下时一起跳出来抢键盘焦点，粘贴和关闭面板之后焦点也留在它们那里。ClipDeck 会先把焦点取回来再粘贴，并在第一次遇到时提示；最好还是退出那个程序，或者给其中一个换快捷键。
+4. 有的程序不注册快捷键，而是自己监听按键（Paste 就是这样）。它们不影响 pasteit 注册，但会在 ⇧⌘V 按下时一起跳出来抢键盘焦点，粘贴和关闭面板之后焦点也留在它们那里。pasteit 会先把焦点取回来再粘贴，并在第一次遇到时提示；最好还是退出那个程序，或者给其中一个换快捷键。
 
 ## 快捷键
 
@@ -75,41 +85,59 @@ swift test                    # 单元测试
 | ⌥⌘← / ⌥⌘→ | 切换历史、Stack 和各个 Pinboard |
 | ⌘, | 设置 |
 | Esc | 搜索框里有内容时先清空搜索；编辑时先取消编辑；否则关闭横栏 |
-| ⌘Q | 退出 ClipDeck |
+| ⌘Q | 退出 pasteit |
 
 ## 数据
 
-保存在 `~/Library/Application Support/ClipDeck/`（`clipboard.sqlite` 和 `Attachments/`），不会上传到任何地方。
+保存在 `~/Library/Application Support/pasteit/`（`clipboard.sqlite` 和 `Attachments/`），不会上传到任何地方。
 
 默认保留 1 年、最多 2000 条，都可以在设置里调整；已固定的条目和 Paste Stack 里的条目不受限制。数据库损坏时会自动把原文件移到 `backup-<时间戳>/` 并重建。
 
+### 从 ClipDeck 升级
+
+pasteit 原来叫 ClipDeck。改名之后系统把它当成另一个应用（Bundle ID 从 `com.clipdeck.mac` 变成 `com.pasteit.mac`），旧的东西不会自动带过来：
+
+- **辅助功能权限**要重新打开一次；需要授权「读取其他应用的剪贴板」的系统上，那个授权也要重新给。
+- **快捷键等设置**恢复为默认。想沿用旧的，在 pasteit 没有运行时执行：`defaults export com.clipdeck.mac - | defaults import com.pasteit.mac -`
+- **历史记录**还在原来的位置。先退出 ClipDeck 和 pasteit，再把 `~/Library/Application Support/ClipDeck/` 改名为 `pasteit`。数据库格式没有变。
+
 ## 调试
 
-用临时数据渲染各个界面并退出，用来检查 UI：
+用临时数据把各个界面抓成图片后退出，用来检查 UI：
 
 ```bash
-ClipDeck --ui-snapshot out.png --data-dir /tmp/clipdeck-demo \
-  --ui-snapshot-state history   # history | stack | pinboard | search | editor | prompt
+build/pasteit.app/Contents/MacOS/pasteit --ui-snapshot out.png --data-dir /tmp/pasteit-demo \
+  --ui-snapshot-state history   # history | stack | pinboard | search | multi | editor | prompt
+                                # | focussearch | far
                                 # | settings-general | settings-shortcuts | settings-paste | settings-privacy
+                                # | alert-accessibility | alert-accessibility-clipboard | alert-focusconflict
   --ui-appearance light         # 或 dark
   --ui-snapshot-hold 8          # 关闭前停留的秒数，便于在外部检查窗口位置
 ```
 
-`--data-dir` 和 `--defaults-suite` 可以把数据和偏好设置隔离出来，方便测试。
+图片是窗口服务器合成后的画面，毛玻璃效果也在里面；窗口不在屏幕上时退回直接绘制视图，那样没有毛玻璃，系统按钮的文字也可能画错，看到可疑的地方先别急着修。`alert-…` 三个状态把弹窗按出现时的样子显示出来，不等待按钮。要用打包后的 app 里的可执行文件：`swift build` 的裸产物里没有本地化字符串，界面显示的是文案的键。
 
-检查「直接粘贴」的完整流程——面板关闭、键盘焦点回到目标应用、⌘V 送达：
+`--data-dir` 和 `--defaults-suite` 可以把数据和偏好设置隔离出来，方便测试。带了 `--defaults-suite` 时设置窗口不再记住位置：那是 AppKit 写进标准偏好域的，不受这个参数约束。
+
+不用鼠标键盘检查整条链路的脚本在 `scripts/e2e/`，都要先解锁屏幕：
+
+```bash
+./scripts/e2e/capture.sh                     # 启动后复制五种内容，逐个检查是否入库
+./scripts/e2e/startup-alert.sh               # 没有辅助功能权限时，启动要有提示
+./scripts/e2e/paste-probe.sh paste-shortcut  # 直接粘贴的完整流程，见下
+```
+
+检查「直接粘贴」的完整流程——面板关闭、键盘焦点回到目标应用、⌘V 送达。需要 pasteit 已有辅助功能权限，并先建好探针（`scripts/paste-probe/`，一个带 Edit 菜单的文本框小应用）：
 
 ```bash
 ./scripts/paste-probe/build.sh
-open -n build/PasteProbe.app --args --log /tmp/paste-probe.log --copy probe --life 30
-ClipDeck.app/Contents/MacOS/ClipDeck --paste-probe --paste-probe-shortcut &
-grep -E "⌘V|pasted" /tmp/paste-probe.log     # 两行都要出现
+./scripts/e2e/paste-probe.sh paste-shortcut
 ```
 
-`--paste-probe` 在 3 秒后打开面板，再过 1.5 秒粘贴最新一条；加 `--paste-probe-shortcut` 则用真实的快捷键打开面板（其它监听这个快捷键的程序也会被唤醒），加 `--paste-probe-dismiss` 则像 Esc 那样关闭面板。它只往探针应用里粘贴，历史记录放在临时目录。每一步都写在日志的 `panel`、`focus`、`paste` 类别里：
+脚本跑的是 `--paste-probe` 模式：3 秒后打开面板，再过 1.5 秒粘贴最新一条。参数有八个：`paste` 和 `paste-shortcut` 是粘贴，`-shortcut` 后缀用真实的快捷键打开面板（其它监听这个快捷键的程序也会被唤醒）；`-dismiss` 后缀像 Esc 那样关闭面板，用来检查关闭之后焦点有没有回来；把开头的 `paste` 换成 `copy` 则是「只复制到剪贴板」。脚本最后给出一行 `RESULT: PASS`，或者 `RESULT: FAIL` 加原因，判据是探针的日志、剪贴板和 pasteit 自己的日志。它只往探针应用里粘贴，历史记录放在临时目录。`copy` 和 `copy-dismiss` 不需要辅助功能权限，其余六个需要。每一步都写在日志里：
 
 ```bash
-log stream --level debug --predicate 'subsystem == "com.clipdeck.mac"'
+log stream --level debug --predicate 'subsystem == "com.pasteit.mac"'
 ```
 
 ## 与 Paste 的差异
