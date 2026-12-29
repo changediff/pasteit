@@ -1,4 +1,4 @@
-/* ClipDeck — generated from the app's string catalog. Keep keys in sync with the other language. */
+/* pasteit — generated from the app's string catalog. Keep keys in sync with the other language. */
 
 "action.addToStack" = "Add to Stack";
 "action.cancel" = "Cancel";
@@ -30,11 +30,11 @@
 "alert.accessibility.copyInstead" = "Copy to Clipboard Only";
 "alert.accessibility.onClipboard" = "The item is on your clipboard, so you can press ⌘V yourself.";
 "alert.accessibility.openSettings" = "Open System Settings";
-"alert.accessibility.text" = "Pasting directly into other apps requires Accessibility access. Turn ClipDeck on under System Settings › Privacy & Security › Accessibility. After an app update there may be more than one ClipDeck in the list: turn on the one whose switch is off, and remove the older one.";
+"alert.accessibility.text" = "Pasting directly into other apps requires Accessibility access. Turn pasteit on under System Settings › Privacy & Security › Accessibility. After an app update there may be more than one pasteit in the list: turn on the one whose switch is off, and remove the older one.";
 "alert.accessibility.title" = "Accessibility access needed";
 "alert.error.title" = "Something went wrong";
 "alert.focusConflict.someOtherApp" = "Another application";
-"alert.focusConflict.text" = "“%@” reacts to %@ as well and competes with ClipDeck for keyboard focus, which makes pasting fail. ClipDeck took focus back this time, but two tools should not share a shortcut: quit it, or give ClipDeck a different one under Settings › Shortcuts.";
+"alert.focusConflict.text" = "“%@” reacts to %@ as well and competes with pasteit for keyboard focus, which makes pasting fail. pasteit took focus back this time, but two tools should not share a shortcut: quit it, or give pasteit a different one under Settings › Shortcuts.";
 "alert.focusConflict.title" = "Another tool uses this shortcut too";
 "alert.storeUnavailable.title" = "Clipboard history unavailable";
 "alert.hotkey.hint" = "Usually another clipboard tool (for example Paste) is running and owns the same shortcut. Quit that app and register again, or pick a different shortcut in Settings.";
@@ -55,7 +55,7 @@
 "editor.editTitle" = "Edit Text";
 "editor.newTitle" = "New Text";
 "editor.saveHint" = "⌘⏎ Save · Esc Cancel";
-"hotkey.activatePanel" = "Show ClipDeck";
+"hotkey.activatePanel" = "Show pasteit";
 "hotkey.error.failed" = "registration failed (error %d)";
 "hotkey.error.occupied" = "already taken by another app";
 "hotkey.issue.format" = "%@ (%@): %@";
@@ -73,10 +73,10 @@
 "limit.500" = "500 items";
 "limit.5000" = "5000 items";
 "limit.unlimited" = "Unlimited";
-"menu.about" = "About ClipDeck";
-"menu.pause" = "Pause ClipDeck";
-"menu.quit" = "Quit ClipDeck";
-"menu.resume" = "Resume ClipDeck";
+"menu.about" = "About pasteit";
+"menu.pause" = "Pause pasteit";
+"menu.quit" = "Quit pasteit";
+"menu.resume" = "Resume pasteit";
 "menu.settings" = "Settings…";
 "menu.showHistory" = "Clipboard History";
 "menu.showStack" = "Paste Stack";
@@ -166,10 +166,10 @@
 "settings.skipTransient" = "Ignore transient content";
 "settings.soundEffects" = "Sound effects";
 "settings.storageSummary" = "%ld items, using %@";
-"settings.title" = "ClipDeck Settings";
+"settings.title" = "pasteit Settings";
 "shortcut.error.needsCommandOrControl" = "Include ⌘ or ⌃ in the shortcut";
 "shortcut.error.needsMoreModifiers" = "Add another modifier so common app shortcuts keep working";
-"shortcut.error.usedByClipDeck" = "“%@” already uses this shortcut";
+"shortcut.error.usedByPasteIt" = "“%@” already uses this shortcut";
 "shortcut.recording" = "Press a shortcut…";
 "source.unknown" = "Unknown source";
 "stack.auto" = "Auto-stack";

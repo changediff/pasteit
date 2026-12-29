@@ -1,4 +1,4 @@
-/* ClipDeck — generated from the app's string catalog. Keep keys in sync with the other language. */
+/* pasteit — generated from the app's string catalog. Keep keys in sync with the other language. */
 
 "action.addToStack" = "添加到 Stack";
 "action.cancel" = "取消";
@@ -30,11 +30,11 @@
 "alert.accessibility.copyInstead" = "仅复制到剪贴板";
 "alert.accessibility.onClipboard" = "这条内容已经复制到剪贴板，你可以手动按下 ⌘V。";
 "alert.accessibility.openSettings" = "打开系统设置";
-"alert.accessibility.text" = "要把内容直接粘贴到其他应用，ClipDeck 需要“辅助功能”权限。请在 系统设置 › 隐私与安全性 › 辅助功能 中打开 ClipDeck 的开关。应用更新后列表里可能有多条 ClipDeck：请打开开关处于关闭状态的那一条，旧的可以移除。";
+"alert.accessibility.text" = "要把内容直接粘贴到其他应用，pasteit 需要“辅助功能”权限。请在 系统设置 › 隐私与安全性 › 辅助功能 中打开 pasteit 的开关。应用更新后列表里可能有多条 pasteit：请打开开关处于关闭状态的那一条，旧的可以移除。";
 "alert.accessibility.title" = "需要辅助功能权限";
 "alert.error.title" = "出错了";
 "alert.focusConflict.someOtherApp" = "另一个应用";
-"alert.focusConflict.text" = "「%@」也在响应 %@，会和 ClipDeck 争夺键盘焦点，粘贴因此可能失效。这次 ClipDeck 已经把键盘焦点取了回来，但建议不要让两个工具共用同一个快捷键：退出它，或者到 设置 › 快捷键 给 ClipDeck 换一个组合键。";
+"alert.focusConflict.text" = "「%@」也在响应 %@，会和 pasteit 争夺键盘焦点，粘贴因此可能失效。这次 pasteit 已经把键盘焦点取了回来，但建议不要让两个工具共用同一个快捷键：退出它，或者到 设置 › 快捷键 给 pasteit 换一个组合键。";
 "alert.focusConflict.title" = "有另一个工具也在使用这个快捷键";
 "alert.storeUnavailable.title" = "无法打开剪贴板历史";
 "alert.hotkey.hint" = "这通常是另一个剪贴板工具（例如 Paste）正在运行并占用了同一个快捷键。退出占用它的应用后重新注册，或者在设置中换一个快捷键。";
@@ -55,7 +55,7 @@
 "editor.editTitle" = "编辑文本";
 "editor.newTitle" = "新建文本";
 "editor.saveHint" = "⌘⏎ 保存 · Esc 取消";
-"hotkey.activatePanel" = "呼出 ClipDeck";
+"hotkey.activatePanel" = "呼出 pasteit";
 "hotkey.error.failed" = "注册失败（错误码 %d）";
 "hotkey.error.occupied" = "快捷键已被其他应用占用";
 "hotkey.issue.format" = "%@（%@）：%@";
@@ -73,10 +73,10 @@
 "limit.500" = "500 条";
 "limit.5000" = "5000 条";
 "limit.unlimited" = "无限制";
-"menu.about" = "关于 ClipDeck";
-"menu.pause" = "暂停 ClipDeck";
-"menu.quit" = "退出 ClipDeck";
-"menu.resume" = "恢复 ClipDeck";
+"menu.about" = "关于 pasteit";
+"menu.pause" = "暂停 pasteit";
+"menu.quit" = "退出 pasteit";
+"menu.resume" = "恢复 pasteit";
 "menu.settings" = "设置…";
 "menu.showHistory" = "剪贴板历史";
 "menu.showStack" = "Paste Stack";
@@ -166,10 +166,10 @@
 "settings.skipTransient" = "忽略临时内容";
 "settings.soundEffects" = "音效";
 "settings.storageSummary" = "%ld 个项目，占用 %@";
-"settings.title" = "ClipDeck 设置";
+"settings.title" = "pasteit 设置";
 "shortcut.error.needsCommandOrControl" = "快捷键需要包含 ⌘ 或 ⌃";
 "shortcut.error.needsMoreModifiers" = "再加一个修饰键，避免覆盖应用里常用的快捷键";
-"shortcut.error.usedByClipDeck" = "“%@”已经使用了这个快捷键";
+"shortcut.error.usedByPasteIt" = "“%@”已经使用了这个快捷键";
 "shortcut.recording" = "请按下快捷键…";
 "source.unknown" = "未知来源";
 "stack.auto" = "自动入栈";

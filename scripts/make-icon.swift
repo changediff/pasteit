@@ -1,4 +1,4 @@
-// Generates the ClipDeck app icon (Resources/AppIcon.icns).
+// Generates the pasteit app icon (Resources/AppIcon.icns).
 //
 //   swift scripts/make-icon.swift Resources/AppIcon.icns
 //
@@ -95,7 +95,7 @@ guard let master = drawMaster(size: 1024).cgImage(forProposedRect: &masterRect, 
     exit(1)
 }
 
-let iconset = fileManager.temporaryDirectory.appending(path: "ClipDeck.iconset")
+let iconset = fileManager.temporaryDirectory.appending(path: "pasteit.iconset")
 try? fileManager.removeItem(at: iconset)
 try fileManager.createDirectory(at: iconset, withIntermediateDirectories: true)
 

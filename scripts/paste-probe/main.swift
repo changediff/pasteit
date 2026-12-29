@@ -1,17 +1,17 @@
-// A target application for exercising ClipDeck's direct paste.
+// A target application for exercising pasteit's direct paste.
 //
 // It shows a window with a text view, brings itself to the front and writes to a log
 // what happens to it: when it gets and loses keyboard focus, when it receives ⌘V (and
-// from which process), and when text is pasted. Together with ClipDeck's `--paste-probe`
+// from which process), and when text is pasted. Together with pasteit's `--paste-probe`
 // mode it checks the whole paste sequence without touching the mouse or keyboard:
 //
 //   ./scripts/paste-probe/build.sh
 //   open -n build/PasteProbe.app --args --log /tmp/paste-probe.log --copy probe --life 30
-//   ClipDeck.app/Contents/MacOS/ClipDeck --paste-probe --paste-probe-shortcut &
+//   pasteit.app/Contents/MacOS/pasteit --paste-probe --paste-probe-shortcut &
 //   grep -E "⌘V|pasted" /tmp/paste-probe.log      # both must show up
 //
 // `--paste-probe-shortcut` opens the panel with the real shortcut, so it also wakes
-// every other tool that listens for it. ClipDeck only pastes into this app, and its
+// every other tool that listens for it. pasteit only pastes into this app, and its
 // probe mode keeps its history in a temporary directory.
 //
 // The log never contains typed or pasted text — only whether a paste happened — because
