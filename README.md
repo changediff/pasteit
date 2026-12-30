@@ -27,7 +27,7 @@
 
 ## 下载安装
 
-到 [Releases](https://github.com/changediff/pasteit/releases) 下载 `pasteit-<版本>-macos-x86_64.zip`，解压后把 `pasteit.app` 拖进「应用程序」文件夹。运行环境是 macOS 13 或更新。现在的构建是 Intel（x86_64）的，Apple Silicon 的 Mac 通过 Rosetta 运行。
+到 [Releases](https://github.com/changediff/pasteit/releases) 下载 `pasteit-<版本>-macos-universal.zip`，解压后把 `pasteit.app` 拖进「应用程序」文件夹。运行环境是 macOS 13 或更新。这是通用构建，Intel 和 Apple Silicon 的 Mac 都原生运行；不过 Apple Silicon 上还没有实际运行过，见发布说明里的「验证情况」。
 
 应用没有经过 Apple 公证，第一次直接双击会被系统拦下。在应用上点右键选「打开」，或者到 系统设置 › 隐私与安全性 里点「仍要打开」。打开后按「首次使用」授权。
 
@@ -38,11 +38,14 @@
 需要 Swift 6 工具链，运行环境为 macOS 13 或更新。装了 Xcode 的机器直接可用；只有命令行工具和 swift.org 工具链的机器也可以，配置方法见 [HANDOFF.md](HANDOFF.md) 第 2 节。
 
 ```bash
-./scripts/build-app.sh                # 产物在 build/pasteit.app
+./scripts/build-app.sh                # 产物在 build/pasteit.app，只含本机架构
+./scripts/build-app.sh --universal    # Intel 和 Apple Silicon 通用
 swift test --disable-xctest            # 单元测试（Swift Testing）
 ```
 
 单元测试用的是 Swift Testing。装了 Xcode 的机器上 `swift test` 也可以；`--disable-xctest` 是给没有 XCTest 的机器用的（命令行工具和 swift.org 工具链都不带它）。
+
+发布用的压缩包和校验和由 `./scripts/package-release.sh` 生成（`build/release/`），发布说明在 [RELEASE_NOTES.md](RELEASE_NOTES.md)，`./scripts/publish-release.sh` 负责传到 GitHub。
 
 安装：把 `build/pasteit.app` 拖到「应用程序」文件夹，然后打开它。
 

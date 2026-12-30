@@ -1,6 +1,6 @@
 # pasteit 交接文档
 
-最后更新：2026-12-29。描述的代码状态是提交 `6cf4ca5`，也就是分支 `pasteit-macos-13` 上标签 `v1.0.0` 所指的提交。
+最后更新：2026-12-30。描述的代码状态是提交 `6cf4ca5`，也就是分支 `pasteit-macos-13` 上标签 `v1.0.0` 所指的提交；之后分支上的提交只改了脚本和文档。
 
 > 开发要从原来的 Mac 转到另一台电脑上继续。这份文档写给下一个接手的人：项目现在是什么样、哪件事没做完、之前踩过哪些坑。面向使用者的说明在 [README.md](README.md)，两份文档的内容不重复。
 >
@@ -9,14 +9,15 @@
 ## 1. 现状
 
 - **功能已完成。** [README](README.md)「功能」一节列出的内容都已实现，`swift test --disable-xctest` 的 82 个用例全部通过（2026-12-29，macOS 13.7.8 / 命令行工具 14.3 + Swift 6.2.4）。
-- **2026-12-26 起这一轮的改动**，即 `dab7f13` 之后的三个提交：
+- **2026-12-26 起这一轮的改动**，即 `dab7f13` 之后的提交：
   1. ClipDeck 全面改名 pasteit：target、目录、Bundle ID（`com.clipdeck.mac` → `com.pasteit.mac`）和文案。系统因此把它当成另一个应用：辅助功能要重新授权，旧数据的位置也变了，见 README「从 ClipDeck 升级」。
   2. 系统要求从 macOS 14 降到 13，代码相应做了移植（第 3 节）。
   3. 单元测试从 XCTest 迁到 Swift Testing，82 个用例，断言和原版逐条对照过。
   4. 签名脚本不再依赖 Homebrew 的 OpenSSL，并补上了「信任证书」这一步（第 4 节）。
   5. 两个修复：编辑器打开时被遮罩盖住，整块空白；`--defaults-suite` 没有隔离设置窗口的位置（第 8、9 节）。
   6. 调试工具：`--ui-snapshot` 改抓窗口服务器合成后的画面，新增三个弹窗状态；`scripts/e2e/` 是三个端到端脚本，探针那个最后给出一行 `RESULT: PASS` 或 `FAIL`；`scripts/dev-shim/` 给没有 Xcode 的机器用。
-- **直接粘贴已经在实机上验证过了**（2026-12-29，macOS 13.7.8）：`./scripts/e2e/paste-probe.sh` 的 8 个场景全部通过，授权也确认能跨构建保留，见第 5 节。还没有验证的只剩三样：别的工具同时响应 ⇧⌘V 的「冲突场景」（这台电脑上没有这样的工具）、快速粘贴 ⌃⌘V（要手动按）、在更新的系统上回归。
+  7. 发布工具（2026-12-30，标签之后）：`build-app.sh --universal` 构建 Intel 和 Apple Silicon 通用的版本，`package-release.sh` 打包，`publish-release.sh` 发布，见第 2 节「打包和发布」。
+- **直接粘贴已经在实机上验证过了**（2026-12-29，macOS 13.7.8）：`./scripts/e2e/paste-probe.sh` 的 8 个场景全部通过，授权也确认能跨构建保留，见第 5 节。还没有验证的只剩四样：在 Apple Silicon 上运行（这台电脑是 Intel，通用包里 arm64 那一半只能交叉编译和静态检查）、别的工具同时响应 ⇧⌘V 的「冲突场景」（这台电脑上没有这样的工具）、快速粘贴 ⌃⌘V（要手动按）、在更新的系统上回归。
 - 除此之外没有已知的未完成功能。最初的设计计划不在仓库里，功能范围以 README 为准。
 
 ## 2. 在新电脑上开始
@@ -37,6 +38,16 @@ swift test --disable-xctest                     # 82 个用例应全部通过
 首次运行要在系统弹窗或系统设置里手动授权两项：读取其他应用的剪贴板（第一次复制时弹出）、辅助功能（直接粘贴必需）。
 
 想带上旧电脑的数据：在 pasteit 没有运行时，把 `~/Library/Application Support/pasteit/` 整个目录拷到新电脑的同一位置。这次修复没有改动数据库结构，旧数据可以直接用。
+
+### 打包和发布
+
+```bash
+./scripts/package-release.sh            # 通用构建 → build/release/pasteit-<版本>-macos-universal.zip 和 SHA256SUMS
+./scripts/publish-release.sh --check    # 只看会发什么，什么都不发
+./scripts/publish-release.sh            # 在 GitHub 上建 Release 并上传两个文件
+```
+
+版本号取自 `Resources/Info.plist`，发布说明取自仓库根目录的 [RELEASE_NOTES.md](RELEASE_NOTES.md)，改版本时两处都要改。发之前先打标签并推送：脚本会核对 GitHub 上的标签和本地的是不是同一个，不是就退出——标签不存在时 GitHub 会拿默认分支建一个，而默认分支上未必有这份代码。令牌需要对 `changediff/pasteit` 的 Contents 读写权限，放在 `~/.pasteit-release-token`，脚本发完会删掉它。这台电脑的部署密钥只能推送、不能调 API，所以发布要么有令牌，要么在网页上传。
 
 ### 没有 Xcode 的机器
 
@@ -130,12 +141,13 @@ Swift Package，四个 target：
 
 ## 5. 验证状态
 
-2026-12-26～29 在 macOS 13.7.8（Intel，第 2 节那套没有 Xcode 的工具链）上做过一轮，下面的结论都来自它。
+2026-12-26～30 在 macOS 13.7.8（Intel，第 2 节那套没有 Xcode 的工具链）上做过一轮，下面的结论都来自它。
 
 已经确认的：
 
 - **单元测试**：`swift test --disable-xctest`，82 个用例、8 个套件通过。从 XCTest 迁移时断言和原版逐条对照过；另外故意改坏三处逻辑，对应的用例都失败了。
 - **构建和签名**：`./scripts/build-app.sh` 用固定签名身份产出 `build/pasteit.app`，`codesign --verify --strict` 通过。它已经装在 `/Applications/pasteit.app`，从那里启动、采集、粘贴都正常。
+- **通用构建**（2026-12-30）：`./scripts/build-app.sh --universal` 产出 x86_64 + arm64 的 `pasteit.app`，发布包就是它。arm64 那一半是在这台 Intel 机器上交叉编译的，执行不了，只做了静态检查：两个切片的最低系统版本都是 13.0，都按 16 KB 对齐（Apple Silicon 的页大小），链接的 32 个系统库完全相同，导入的符号只差 `bzero` 和 x86_64 才有的 `objc_msgSend_stret`；把每个切片单独放回应用包里，签名各自验证通过。指定需求和只含 Intel 的版本一样，所以授权照样保留。Intel 那一半的代码目录哈希和之前测过的构建相同（`33605fff…`），就是同一份代码；用这个包把 8 个端到端场景和 `capture.sh` 又跑了一遍，全部通过。
 - **界面**：`--ui-snapshot` 的 16 个状态 × 浅色 / 深色共 32 张都看过（抓的是窗口服务器合成后的画面），布局、文案、按钮都正常。其中包括两个弹窗：没有辅助功能权限时的提示（启动时和选中条目后两种文案，三个按钮）和焦点冲突的提示（一个按钮）。按钮放不进一行时系统会把它们竖排，这是 AppKit 的标准布局。`editor` 那一张必须是编辑器本身：它曾经是一块空白，见第 9 节。
 - **直接粘贴的完整流程**（2026-12-29，屏幕解锁、已授权）：`./scripts/e2e/paste-probe.sh` 的 8 个场景全部通过，每个场景最后是一行 `RESULT: PASS`。
 
@@ -162,6 +174,7 @@ Swift Package，四个 target：
 1. **「冲突场景」**：另一个工具同时响应 ⇧⌘V 时的粘贴和关闭。这台电脑上没有装 Paste，也没有别的工具抢焦点。`FocusHandoff` 那条「焦点被留在别处、短暂切到前台再交还」的保底路径见过一次：没有权限时查不到焦点归属，走的就是它，焦点也交还了。但那不是真实的冲突。
 2. **快速粘贴（⌃⌘V）等到按键松开之后才发 ⌘V。** 要手动按：先 `open -n build/PasteProbe.app`，pasteit 正常运行，按 ⌃⌘V，探针的日志里应出现 `⌘V down` 和 `pasted N characters`。按的时候探针必须在最前面，⌘V 会打进当时最前面的应用。
 3. **在更新的系统上回归一遍。** 这一轮的移植（Combine、单参数 `onChange`、Swift Testing）只在 macOS 13 上跑过，原电脑的 macOS 27 / Xcode 27 上还没跑过。预期单参数 `onChange` 和 `activate(options:)` 会各有弃用警告。
+4. **在 Apple Silicon 的 Mac 上运行。** 通用包里的 arm64 切片从来没有执行过，这台电脑跑不了它。第一次拿到 Apple Silicon 的机器时：装上发布包，授权，跑一遍 `scripts/e2e/` 的三个脚本；再在「活动监视器」里给进程加上「种类」一栏，应该显示「Apple」而不是「Intel」（后者说明它被 Rosetta 接管了）。
 
 修复时在中间版本上、原作者的电脑上用探针测到的数字，供对照：没有别的工具抢焦点时，⌘V 在开始粘贴后约 21 毫秒送达；Paste 同时响应 ⇧⌘V 时，pasteit 做了一次很短的激活切换，⌘V 约 76 毫秒后送达。
 
@@ -316,6 +329,8 @@ open -n build/PasteProbe.app --args --log <工作目录>/probe.log --copy probe 
 - Xcode 27.2 / Swift 6.4.2 上，函数体只有一句 `dict[key]?.属性` 时，调试构建（`-Onone`，也就是 `swift build` 和 `swift test` 的默认配置）对不存在的键会返回垃圾值而不是 `nil`，release 构建则正常。改写成 `if let` 就没问题。之后的版本是否已修复没有确认。调试构建行为诡异而 release 正常时，先怀疑这一点。
 - 这个工具链的 `swift build` 把产物放在 `.build/out/` 下面。定位可执行文件用 `swift build --show-bin-path`，`build-app.sh` 就是这么做的。
 - 没有 Xcode 的机器（第 2 节那一套，Swift 6.2.4 / 命令行工具 14.3）上另有几个：`xcrun` 把 `PlatformPath`、`SDKVersion` 这类查询转给 `xcodebuild` 回答，所以替身目录里必须有一个会答这些的 `xcodebuild`；SwiftPM 给链接器传的 `-no_warn_duplicate_libraries` 是 Xcode 15 才有的选项，命令行工具 14 的 `ld` 不认识，所以要有 `ld` 的包装；swift.org 6.4.4 的 `swift-package` 是按 macOS 14 编译的，在 13 上不能用，`setup.sh` 会自己跳过它。这套工具链把产物放在 `.build/debug/`、`.build/release/` 下。
+- **`swift build` 一次只能带一个 `--arch`。** 带两个时 SwiftPM 改用 `xcbuild`，它只随 Xcode 提供，没有 Xcode 的机器上直接报找不到。所以 `build-app.sh --universal` 分两次构建再用 `lipo` 合并。单个架构的构建可以交叉：swift.org 的工具链（编译器和 Swift 运行库）和命令行工具的 SDK 都同时含 x86_64 和 arm64，在 Intel 机器上就能编出 arm64，只是跑不了。`.build/release` 这个链接指向最后一次构建的架构，定位产物要用带同样 `--arch` 的 `--show-bin-path`。
+- `lipo` 的输入文件写在命令前面（`lipo 文件 -verify_arch x86_64 arm64`），和大多数工具的习惯相反。
 
 ## 10. 已知限制
 

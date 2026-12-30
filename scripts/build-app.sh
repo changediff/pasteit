@@ -1,8 +1,9 @@
 #!/bin/bash
 # Builds pasteit with SwiftPM and assembles an app bundle at build/pasteit.app.
 #
-#   ./scripts/build-app.sh              # release build
-#   CONFIG=debug ./scripts/build-app.sh # debug build
+#   ./scripts/build-app.sh                 # release build for this Mac's architecture
+#   ./scripts/build-app.sh --universal     # release build for Intel and Apple Silicon
+#   CONFIG=debug ./scripts/build-app.sh    # debug build
 #
 # The bundle is signed with the local identity from create-signing-identity.sh when
 # there is one, and ad-hoc otherwise.
@@ -16,14 +17,26 @@ SIGNING="$ROOT/.signing"
 KEYCHAIN="$SIGNING/pasteit-signing.keychain-db"
 IDENTITY="pasteit Local Signing"
 
-echo "▶ swift build ($CONFIG)"
-swift build -c "$CONFIG" --package-path "$ROOT" --product PasteIt
-BIN_DIR="$(swift build -c "$CONFIG" --package-path "$ROOT" --show-bin-path)"
-BIN="$BIN_DIR/PasteIt"
-if [ ! -x "$BIN" ]; then
-  echo "executable not found at $BIN" >&2
-  exit 1
-fi
+case "${1:-}" in
+  "") ARCHS=("$(uname -m)") ;;
+  --universal) ARCHS=(x86_64 arm64) ;;
+  *) echo "usage: $0 [--universal]" >&2; exit 2 ;;
+esac
+
+# One architecture per swift build. Given two at once, SwiftPM switches to xcbuild,
+# which only Xcode has; so the slices are built separately and merged with lipo.
+BINS=()
+for arch in "${ARCHS[@]}"; do
+  echo "▶ swift build ($CONFIG, $arch)"
+  swift build -c "$CONFIG" --package-path "$ROOT" --product PasteIt --arch "$arch"
+  BIN_DIR="$(swift build -c "$CONFIG" --package-path "$ROOT" --product PasteIt --arch "$arch" --show-bin-path)"
+  BIN="$BIN_DIR/PasteIt"
+  if [ ! -x "$BIN" ]; then
+    echo "executable not found at $BIN" >&2
+    exit 1
+  fi
+  BINS+=("$BIN")
+done
 
 if [ ! -f "$ICON" ]; then
   echo "▶ generating app icon"
@@ -34,7 +47,11 @@ echo "▶ assembling $APP"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 # The executable takes the product's name inside the bundle (CFBundleExecutable).
-cp "$BIN" "$APP/Contents/MacOS/pasteit"
+if [ "${#BINS[@]}" -eq 1 ]; then
+  cp "${BINS[0]}" "$APP/Contents/MacOS/pasteit"
+else
+  lipo -create -output "$APP/Contents/MacOS/pasteit" "${BINS[@]}"
+fi
 cp "$ROOT/Resources/Info.plist" "$APP/Contents/Info.plist"
 cp "$ICON" "$APP/Contents/Resources/AppIcon.icns"
 for lproj in "$ROOT"/Resources/*.lproj; do
